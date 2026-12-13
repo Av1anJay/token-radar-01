@@ -1,8 +1,10 @@
 // Token Radar entry for make.fun token-radar-01 (Node 22, standard library only).
 //
 // Reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
-// pre-token protocol with the radar-2 model in lib/model.ts, writes the ranked board to
-// /output/board.json, writes the dashboard's data to /output/data.js, copies dashboard/ and
+// pre-token protocol with the radar-3 model in lib/model.ts (size-curve
+// valuation, launch-odds logistic, costed farm plans), writes the ranked
+// board to /output/board.json, writes the dashboard's data to
+// /output/data.js, copies dashboard/ and
 // screenshots/ to /output, and writes /output/dossier.json last with the vendored make.fun
 // library, byte for byte as the scorer rebuilds it.
 //
@@ -85,7 +87,9 @@ writeFileSync(
 );
 
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
-    `token radar: radar-2 calibrated on ${radar.calibration.live_count} live-token protocols, overall median mcap/TVL ${radar.calibration.overall_median}\n` +
+  `token radar: ${snapshot.protocols.length} protocols accounted for (${Object.entries(radar.coverage.counts)
+    .map(([status, count]) => `${count} ${status}`)
+    .join(', ')}), ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
+    `token radar: radar-3 size curve on ${radar.size_curve.live_count} live peers (slope ${radar.size_curve.slope}, R2 ${radar.size_curve.r_squared}), launch-odds held-out AUC ${radar.odds_model.held_out_auc} on ${radar.odds_model.held_out_count} protocols\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
